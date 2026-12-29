@@ -4,6 +4,8 @@ A small open-source takeoff tool for **window-wall and curtain-wall breakdown de
 
 Built as a static site: open `index.html` in a browser, or host the repo on GitHub Pages. No backend and no account.
 
+Maintained by Keshav Puri, a Breakdown Detailer in the window-wall / curtain-wall industry in Toronto, Canada. The tool is meant to make detailing and material takeoffs faster: glass cut sizes, areas, weights, and material summaries by glass type, with CSV export.
+
 ## Features
 
 - Panel / lite rows: mark, width, height, quantity, and glass type (IGU, spandrel, monolithic, or a custom type)
@@ -62,6 +64,12 @@ js/app.js               Form, totals, localStorage, export
 tests/calc.test.js      Unit tests for calculation logic
 .github/workflows/      Tests and GitHub Pages deploy
 ```
+
+## About the author
+
+Keshav Puri is a Civil Engineer (B.Tech) with a post-graduate certificate in Construction Project Management. Day to day, that means turning architectural and shop drawings into fabrication-ready breakdowns.
+
+Tools used alongside this project include AutoCAD, Autodesk Inventor, Bluebeam Revu, Microsoft Excel, JavaScript, HTML/CSS, and Git.
 
 ## License
 

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glazing Panel Calculator</title>
+    <meta
+      name="description"
+      content="Window-wall and curtain-wall glazing takeoff calculator for breakdown detailers. Compute glass cut size, area, perimeter, and estimated weight."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#takeoff">Skip to takeoff</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <img class="brand-mark" src="favicon.svg" alt="" width="40" height="40" />
+        <div>
+          <p class="eyebrow">Window-wall · Curtain-wall · Toronto</p>
+          <h1>Glazing Panel Calculator</h1>
+          <p class="lede">
+            Breakdown takeoff for glass cut size, area, perimeter, and estimated
+            weight. Works offline in the browser.
+          </p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <label class="job-field">
+          <span>Job / elevation</span>
+          <input id="job-name" type="text" maxlength="80" placeholder="e.g. Tower A — East WW" />
+        </label>
+        <fieldset class="unit-toggle">
+          <legend>Units</legend>
+          <label>
+            <input type="radio" name="unit" value="in" checked />
+            Inches
+          </label>
+          <label>
+            <input type="radio" name="unit" value="mm" />
+            Millimetres
+          </label>
+        </fieldset>
+      </div>
+    </header>
+
+    <main>
+      <section class="settings-card" aria-labelledby="settings-heading">
+        <div class="section-head">
+          <h2 id="settings-heading">Takeoff settings</h2>
+          <p>
+            Entered panel size is the daylight opening or frame size. Bite is
+            deducted from each side to get glass cut size.
+          </p>
+        </div>
+        <div class="settings-grid">
+          <label>
+            <span>Glass bite / deduction per side</span>
+            <span class="input-with-unit">
+              <input id="bite" type="number" min="0" step="any" value="0" />
+              <span class="unit-label" data-unit-label>in</span>
+            </span>
+          </label>
+          <label>
+            <span>Glass weight</span>
+            <span class="input-with-unit">
+              <input id="weight" type="number" min="0" step="any" value="6.5" />
+              <span>lb/ft²</span>
+            </span>
+          </label>
+          <p class="hint">
+            Typical 1&quot; IGU is about 6.5 lb/ft². Adjust for lite thickness,
+            laminate, or spandrel build-up. Weight is estimated from glass area
+            only.
+          </p>
+        </div>
+        <p id="settings-error" class="error-banner" hidden></p>
+      </section>
+
+      <section id="takeoff" class="takeoff-card" aria-labelledby="panels-heading">
+        <div class="section-head row">
+          <div>
+            <h2 id="panels-heading">Panels / lites</h2>
+            <p>Marks, sizes, quantity, and glass type. Totals update as you type.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn" id="add-row">Add panel</button>
+            <button type="button" class="btn ghost" id="load-sample">Load sample</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="panel-table">
+            <thead>
+              <tr>
+                <th scope="col">Mark</th>
+                <th scope="col">Width</th>
+                <th scope="col">Height</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Glass type</th>
+                <th scope="col">Glass size</th>
+                <th scope="col">Area each<br />ft² / m²</th>
+                <th scope="col">Area total<br />ft² / m²</th>
+                <th scope="col">Perimeter<br />each / total</th>
+                <th scope="col">Weight<br />lb each / total</th>
+                <th scope="col">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="panel-body"></tbody>
+          </table>
+        </div>
+        <p id="row-error" class="error-banner" hidden></p>
+      </section>
+
+      <section class="totals-card" aria-labelledby="totals-heading">
+        <h2 id="totals-heading">Totals</h2>
+        <dl class="stat-grid" id="totals-grid">
+          <div>
+            <dt>Lite count</dt>
+            <dd id="total-count">0</dd>
+          </div>
+          <div>
+            <dt>Area</dt>
+            <dd id="total-area">0.000 ft² · 0.000 m²</dd>
+          </div>
+          <div>
+            <dt>Perimeter</dt>
+            <dd id="total-perimeter">0</dd>
+          </div>
+          <div>
+            <dt>Est. weight</dt>
+            <dd id="total-weight">0.00 lb · 0.00 kg</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="summary-card" aria-labelledby="summary-heading">
+        <div class="section-head">
+          <h2 id="summary-heading">Summary by glass type</h2>
+          <p>Use this for glass purchasing: IGU, spandrel, monolithic, and other types.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th scope="col">Glass type</th>
+                <th scope="col">Count</th>
+                <th scope="col">Area (ft²)</th>
+                <th scope="col">Area (m²)</th>
+                <th scope="col">Perimeter</th>
+                <th scope="col">Weight (lb)</th>
+                <th scope="col">Weight (kg)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-body">
+              <tr class="empty-row">
+                <td colspan="7">Add panels to see a purchasing summary.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="actions-card" aria-labelledby="actions-heading">
+        <h2 id="actions-heading">Save, load, and export</h2>
+        <p>
+          Save stores a snapshot in this browser. Load restores that snapshot.
+          The current takeoff also autosaves. Export CSV for purchasing or shop
+          packages.
+        </p>
+        <div class="toolbar wrap">
+          <button type="button" class="btn primary" id="export-csv">Export CSV</button>
+          <button type="button" class="btn" id="save-local">Save</button>
+          <button type="button" class="btn" id="load-local">Load</button>
+          <button type="button" class="btn ghost" id="clear-all">Clear takeoff</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Open-source takeoff aid for breakdown detailing. Confirm glass sizes,
+        bite, and weight against the project specification and supplier data
+        before ordering.
+      </p>
+      <p>MIT License</p>
+    </footer>
+
+    <template id="row-template">
+      <tr>
+        <td data-label="Mark">
+          <input class="mark" type="text" maxlength="40" placeholder="WW-01" />
+        </td>
+        <td data-label="Width">
+          <input class="width" type="number" min="0" step="any" inputmode="decimal" />
+        </td>
+        <td data-label="Height">
+          <input class="height" type="number" min="0" step="any" inputmode="decimal" />
+        </td>
+        <td data-label="Qty">
+          <input class="qty" type="number" min="1" step="1" value="1" />
+        </td>
+        <td data-label="Glass type">
+          <input class="glass-type" type="text" list="glass-types" maxlength="40" placeholder="IGU" />
+        </td>
+        <td data-label="Glass size" class="calc glass-size">—</td>
+        <td data-label="Area each" class="calc area-each">—</td>
+        <td data-label="Area total" class="calc area-total">—</td>
+        <td data-label="Perimeter" class="calc perimeter">—</td>
+        <td data-label="Weight" class="calc weight">—</td>
+        <td data-label="Remove">
+          <button type="button" class="icon-btn remove-row" aria-label="Remove panel">×</button>
+        </td>
+      </tr>
+    </template>
+
+    <datalist id="glass-types">
+      <option value="IGU"></option>
+      <option value="Spandrel"></option>
+      <option value="Monolithic"></option>
+      <option value="Laminated"></option>
+      <option value="Tempered"></option>
+      <option value="Shadow box"></option>
+    </datalist>
+
+    <script src="js/calc.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
